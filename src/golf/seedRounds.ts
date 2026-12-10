@@ -88,7 +88,8 @@ const PLANS = [
   '3 R P W D OB P D D D 3 B T D OB D D T',
 ]
 
-function stepsFor(par: number, yards: number, code: string): Step[] {
+/** Hole pattern used by the dev seed and the unsigned sample account. */
+export function seedHoleSteps(par: number, yards: number, code: string): Step[] {
   if (code === 'P' && par === 4) return [{ type: 'TEE', distance: yards }, { type: 'FAIRWAY', distance: 135 }, { type: 'PUTTS', distance: 18 }, { type: 'PUTTS', distance: 2 }]
   if (code === 'P' && par === 3) return [{ type: 'TEE', distance: yards }, { type: 'PUTTS', distance: 20 }, { type: 'PUTTS', distance: 2 }]
   if (code === 'P' && par === 5) return [{ type: 'TEE', distance: yards }, { type: 'FAIRWAY', distance: 230 }, { type: 'FAIRWAY', distance: 70 }, { type: 'PUTTS', distance: 15 }, { type: 'PUTTS', distance: 2 }]
@@ -194,7 +195,7 @@ export function buildSeed(): SeedData {
       holes: SEED_HOLES.map((hole) => ({ ...hole, holedOut: true })),
     })
     SEED_HOLES.forEach((hole, holeIndex) => {
-      shots.push(...toShots(id, hole.holeNumber, stepsFor(hole.par, hole.yards, codes[holeIndex])))
+      shots.push(...toShots(id, hole.holeNumber, seedHoleSteps(hole.par, hole.yards, codes[holeIndex])))
     })
   })
   return { course: SEED_COURSE, rounds, shots }

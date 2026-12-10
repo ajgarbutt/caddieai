@@ -162,6 +162,7 @@ export function normalizeStoredDocument(parsed, userId) {
     courseHoles: golf.courseHoles,
     rounds: golf.rounds,
     golfShots: golf.golfShots,
+    ...(parsed.exampleAccount === true ? { exampleAccount: true } : {}),
   }
 }
 

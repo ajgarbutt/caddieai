@@ -118,10 +118,10 @@ export default function Login() {
         className="mt-2 min-h-[44px] text-sm font-semibold text-dark-green underline"
         onClick={continueAsGuest}
       >
-        Continue without registering
+        See what it looks like without signing up
       </button>
       <p className="text-center text-xs text-gray-600">
-        Clubs and rounds stay on this device only.
+        A sample account with scored rounds. It stays on this device.
       </p>
     </div>
   )

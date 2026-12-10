@@ -26,6 +26,7 @@ import {
   readLegacyStore,
   saveStoredData,
 } from '../utils/localStorage'
+import { buildExampleAccount, keepStoredGuest } from '../golf/exampleAccount.ts'
 import { createEmptyShot } from '../utils/shot'
 import { convertDistanceUnits } from '../utils/shotDetailsNormalize.js'
 
@@ -54,15 +55,18 @@ export function AppProvider({ children, userId, guest = false }) {
     async function load() {
       if (guest) {
         const legacy = readLegacyStore()
-        if (!legacy) return createEmptyStore(userId)
-        return normalizeStoredDocument(legacy, userId)
+        if (legacy && keepStoredGuest(legacy)) return normalizeStoredDocument(legacy, userId)
+        return normalizeStoredDocument(buildExampleAccount(userId), userId)
       }
 
       const remote = await fetchPlayerState()
       if (remote) return normalizeStoredDocument(remote, userId)
 
       const legacy = readLegacyStore()
-      if (!legacy) return createEmptyStore(userId)
+      if (!legacy || legacy.exampleAccount === true) {
+        if (legacy) clearStoredData()
+        return createEmptyStore(userId)
+      }
 
       const imported = normalizeStoredDocument(legacy, userId)
       await savePlayerState(imported)
