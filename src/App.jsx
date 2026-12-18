@@ -1,4 +1,5 @@
-import { Navigate, Routes, Route } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import ErrorBoundary from './components/ErrorBoundary'
 import { AppProvider, useApp } from './context/AppContext'
@@ -97,6 +98,14 @@ function ReadyGate() {
 
 export default function App() {
   const { status, user } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (status === 'anonymous' && location.pathname !== '/') {
+      navigate('/', { replace: true })
+    }
+  }, [status, location.pathname, navigate])
 
   if (status === 'loading') return <LoadingScreen label="Loading…" />
 

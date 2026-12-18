@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { User, Volume2, AlertTriangle, Drama } from 'lucide-react'
+import { User, Volume2, AlertTriangle, Drama, LogOut } from 'lucide-react'
 import Header from '../components/Header'
 import Card from '../components/Card'
 import Button from '../components/Button'
@@ -21,6 +21,19 @@ export default function Profile() {
   const guest = status === 'guest'
 
   const [showResetModal, setShowResetModal] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
+
+  const handleSwitchAccount = async () => {
+    setSignOutError('')
+    setSigningOut(true)
+    try {
+      await signOut()
+    } catch (err) {
+      setSignOutError(err?.message || 'Could not sign out.')
+      setSigningOut(false)
+    }
+  }
 
   const handleNameChange = (value) => {
     updateProfile({ name: value })
@@ -55,6 +68,47 @@ export default function Profile() {
       <Header title="Profile" subtitle="Your setup" />
 
       <div className="flex flex-1 flex-col px-4 py-6">
+        <Card className="mb-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white">
+              <LogOut className="h-6 w-6 text-dark-green" strokeWidth={2} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-semibold text-dark-green">Account</p>
+              <p className="truncate text-sm text-gray-600">
+                {guest ? 'Sample on this device.' : user?.email || 'Signed in'}
+              </p>
+              <p className="text-sm text-gray-600">
+                {guest
+                  ? 'Leave the sample and return to sign in.'
+                  : 'Sign out to use a different account.'}
+              </p>
+            </div>
+          </div>
+        </Card>
+
+        {guest ? (
+          <Button className="mb-6" variant="secondary" fullWidth onClick={openAccount}>
+            Back to sign in
+          </Button>
+        ) : (
+          <div className="mb-6">
+            <Button
+              variant="secondary"
+              fullWidth
+              disabled={signingOut}
+              onClick={handleSwitchAccount}
+            >
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </Button>
+            {signOutError && (
+              <p className="mt-3 text-sm text-danger" role="alert">
+                {signOutError}
+              </p>
+            )}
+          </div>
+        )}
+
         <Card className="mb-6">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-dark-green">
@@ -214,23 +268,7 @@ export default function Profile() {
           </label>
         </Card>
 
-        <div className="mt-auto flex flex-col gap-3 pb-4">
-          {guest ? (
-            <p className="text-center text-sm text-gray-600">Saved on this device only.</p>
-          ) : (
-            user?.email && (
-              <p className="text-center text-sm text-gray-600">{user.email}</p>
-            )
-          )}
-          {guest ? (
-            <Button variant="secondary" fullWidth onClick={openAccount}>
-              Create an account
-            </Button>
-          ) : (
-            <Button variant="secondary" fullWidth onClick={() => signOut()}>
-              Sign out
-            </Button>
-          )}
+        <div className="mt-auto pb-4">
           <Button
             variant="danger"
             fullWidth

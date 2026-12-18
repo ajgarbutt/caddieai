@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import Button from '../components/Button'
 
 export default function Login() {
-  const { refresh, continueAsGuest } = useAuth()
+  const { refresh, continueAsGuest, notice, dismissNotice } = useAuth()
   const [mode, setMode] = useState('sign-in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,6 +16,7 @@ export default function Login() {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
+    dismissNotice()
     setPending(true)
 
     try {
@@ -54,9 +55,13 @@ export default function Login() {
     <div className="flex flex-1 flex-col justify-center px-4 py-10">
       <h1 className="mb-2 text-2xl font-bold text-dark-green">CaddieAI</h1>
       <p className="mb-6 text-sm text-dark-green/75">
-        {isSignUp
-          ? 'Create an account to keep your clubs and rounds.'
-          : 'Sign in to open your clubs and rounds.'}
+        {notice === 'signed-out'
+          ? 'Signed out. Sign in with another account.'
+          : notice === 'left-sample'
+            ? 'You left the sample. Sign in, or create an account.'
+            : isSignUp
+              ? 'Create an account to keep your clubs and rounds.'
+              : 'Sign in to open your clubs and rounds.'}
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -108,6 +113,7 @@ export default function Login() {
         onClick={() => {
           setMode(isSignUp ? 'sign-in' : 'sign-up')
           setError('')
+          dismissNotice()
         }}
       >
         {isSignUp ? 'Already have an account? Sign in' : 'New here? Create an account'}
